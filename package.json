@@ -14,6 +14,7 @@
     "@pinia/colada": "^0.14.2",
     "@pinia/colada-nuxt": "^0.1.1",
     "@pinia/nuxt": "^0.11.0",
+    "@tellbox/core": "^0.1.0",
     "@vueuse/core": "^13.1.0",
     "minerender": "2.1.0-alpha.151",
     "minisearch": "^7.1.2",

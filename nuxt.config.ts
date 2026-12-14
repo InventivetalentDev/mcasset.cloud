@@ -38,15 +38,7 @@ export default defineNuxtConfig({
             ],
             script: [
                 { src: '/js/cookie-consent.min.js', tagPriority: 'critical' },
-                { innerHTML: cookieConsentInit, tagPriority: 'critical' },
-                // Feedback dialog (tellbox). It loads Turnstile only when a visitor opens it.
-                {
-                    src: 'https://feedback.inventivetalent.org/v1/widget.js',
-                    defer: true,
-                    'data-site': 'mcasset',
-                    'data-theme': 'dark',
-                    'data-privacy-url': 'https://legal.inventivetalent.org/privacy'
-                }
+                { innerHTML: cookieConsentInit, tagPriority: 'critical' }
             ]
         }
     },
@@ -122,6 +114,10 @@ export default defineNuxtConfig({
             cfPagesUrl: process.env.CF_PAGES_URL,
             google: {
                 adsense: process.env.GOOGLE_ADSENSE
+            },
+            feedback: {
+                endpoint: 'https://feedback.inventivetalent.org',
+                site: 'mcasset'
             },
         }
     },

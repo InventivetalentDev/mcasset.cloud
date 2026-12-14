@@ -20,11 +20,7 @@
     </v-row>
     <v-row class="text-right">
         <v-col>
-            <!-- Opens the feedback dialog; the form link is the fallback when the dialog script didn't load. -->
-            <a href="https://forms.gle/1P7vMomYP16zC5ix5" target="_blank" @click="openFeedback">
-                Give Feedback
-                <v-icon icon="mdi-message-outline"/>
-            </a>
+            <FeedbackDialog :version="version" :path="path"/>
             <span class="mx-2 text-medium-emphasis">·</span>
             <v-tooltip location="top" interactive open-on-click :close-delay="200">
                 <template #activator="{ props: activatorProps }">
@@ -56,18 +52,6 @@ const props = defineProps<{
     path: string[],
     compareWith?: string
 }>();
-
-function openFeedback(event: MouseEvent) {
-    const tellbox = (window as { Tellbox?: { open(): Promise<void> } }).Tellbox;
-    if (!tellbox) return;
-    try {
-        // Throws when the widget hasn't initialised yet; the link then opens the form instead.
-        tellbox.open().catch(() => {});
-    } catch {
-        return;
-    }
-    event.preventDefault();
-}
 
 const assetIsFile = computed(() => {
     return props.path.length > 0 && props.path[props.path.length - 1].includes('.');
