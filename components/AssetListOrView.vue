@@ -60,8 +60,13 @@ const props = defineProps<{
 function openFeedback(event: MouseEvent) {
     const tellbox = (window as { Tellbox?: { open(): Promise<void> } }).Tellbox;
     if (!tellbox) return;
+    try {
+        // Throws when the widget hasn't initialised yet; the link then opens the form instead.
+        tellbox.open().catch(() => {});
+    } catch {
+        return;
+    }
     event.preventDefault();
-    void tellbox.open();
 }
 
 const assetIsFile = computed(() => {
