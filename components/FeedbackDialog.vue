@@ -1,6 +1,7 @@
 <template>
+    <!-- eager keeps the Turnstile container mounted between opens; the dialog is only marked modal while open. -->
     <v-dialog v-model="dialogOpen" max-width="560" scrollable eager :aria-labelledby="titleId"
-              @after-leave="clearReceipt">
+              :aria-modal="dialogOpen ? 'true' : undefined" @after-leave="clearReceipt">
         <template #activator="{ props: activatorProps }">
             <a v-bind="activatorProps" :href="fallbackUrl" target="_blank" rel="noopener" @click.prevent>
                 Give Feedback
@@ -25,7 +26,7 @@
                     </div>
                     <div v-else-if="referenceId && text" role="status">
                         <p>{{ text.success }}</p>
-                        <p class="mt-2">{{ text.reference }} <code>{{ referenceId }}</code></p>
+                        <p class="mt-2">{{ text.reference }}: <code>{{ referenceId }}</code></p>
                         <p v-if="copyFailed" class="mt-2">Couldn’t copy the reference. Select it to copy it manually.</p>
                     </div>
                     <template v-else-if="form && text">
@@ -95,7 +96,7 @@
 
                 <v-card-actions v-if="loadFailed">
                     <v-btn :href="fallbackUrl" target="_blank" rel="noopener">Open Google Form</v-btn>
-                    <v-btn color="primary" variant="flat" @click="loadForm()">{{ text?.retry ?? 'Retry' }}</v-btn>
+                    <v-btn ref="retryButton" color="primary" variant="flat" @click="loadForm()">{{ text?.retry ?? 'Retry' }}</v-btn>
                 </v-card-actions>
                 <v-card-actions v-else-if="referenceId && text">
                     <v-btn @click="copyReference">{{ copied ? text.copied : text.copy }}</v-btn>
@@ -104,6 +105,8 @@
                     </v-btn>
                 </v-card-actions>
                 <v-card-actions v-else-if="form && text">
+                    <v-btn v-if="errorCode === 'verification_unavailable'" :href="fallbackUrl" target="_blank"
+                           rel="noopener">Open Google Form</v-btn>
                     <v-btn ref="sendButton" type="submit" color="primary" variant="flat"
                            :loading="sending" :disabled="sending">
                         {{ sending ? text.sending : text.send }}
@@ -140,10 +143,12 @@ const challenge = ref<HTMLElement>();
 const messageInput = ref<{ focus: () => void }>();
 const sendButton = ref<{ $el: HTMLButtonElement }>();
 const doneButton = ref<{ $el: HTMLButtonElement }>();
+const retryButton = ref<{ $el: HTMLButtonElement }>();
 
 let session: Session | undefined;
 let disposed = false;
 let reloadOnRetry = false;
+let closingReceipt: string | undefined;
 
 const text = computed(() => core.value?.strings.en);
 const requiresText = computed(() => form.value?.categories.find(category => category.id === draft.value.category)?.requiresText);
@@ -159,7 +164,8 @@ const errorMessage = computed(() => {
 });
 
 watch(dialogOpen, open => {
-    if (open && import.meta.client && !form.value && !loadFailed.value) void loadForm();
+    if (!open) closingReceipt = referenceId.value;
+    else if (import.meta.client && !form.value) void loadForm();
 });
 
 onBeforeUnmount(() => {
@@ -168,7 +174,8 @@ onBeforeUnmount(() => {
 });
 
 function clearReceipt() {
-    if (dialogOpen.value) return;
+    // A send that finishes while the dialog is closing keeps its receipt for the next open.
+    if (dialogOpen.value || referenceId.value !== closingReceipt) return;
     referenceId.value = undefined;
     copied.value = false;
     copyFailed.value = false;
@@ -283,7 +290,9 @@ async function send() {
     } finally {
         sending.value = false;
         await nextTick();
-        if (dialogOpen.value && document.activeElement === document.body) sendButton.value?.$el.focus();
+        if (dialogOpen.value && document.activeElement === document.body) {
+            (sendButton.value ?? retryButton.value)?.$el.focus();
+        }
     }
 }
 
