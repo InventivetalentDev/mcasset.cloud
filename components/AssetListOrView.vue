@@ -20,9 +20,10 @@
     </v-row>
     <v-row class="text-right">
         <v-col>
-            <a href="https://forms.gle/1P7vMomYP16zC5ix5" target="_blank">
+            <!-- Opens the feedback dialog; the form link is the fallback when the dialog script didn't load. -->
+            <a href="https://forms.gle/1P7vMomYP16zC5ix5" target="_blank" @click="openFeedback">
                 Give Feedback
-                <v-icon icon="mdi-open-in-new"/>
+                <v-icon icon="mdi-message-outline"/>
             </a>
             <span class="mx-2 text-medium-emphasis">·</span>
             <v-tooltip location="top" interactive open-on-click :close-delay="200">
@@ -55,6 +56,13 @@ const props = defineProps<{
     path: string[],
     compareWith?: string
 }>();
+
+function openFeedback(event: MouseEvent) {
+    const tellbox = (window as { Tellbox?: { open(): Promise<void> } }).Tellbox;
+    if (!tellbox) return;
+    event.preventDefault();
+    void tellbox.open();
+}
 
 const assetIsFile = computed(() => {
     return props.path.length > 0 && props.path[props.path.length - 1].includes('.');
