@@ -41,10 +41,10 @@
                         </v-chip-group>
 
                         <div v-if="ratingKind" class="mb-4">
-                            <div class="text-subtitle-2 mb-1">{{ text.ratingLegend }}</div>
+                            <div class="text-subtitle-2 mb-1">{{ ratingLabel }}</div>
                             <v-btn-toggle v-if="ratingKind === 'thumbs'" :model-value="draft.rating?.value"
                                           :disabled="sending" color="primary" variant="outlined"
-                                          :aria-label="text.ratingLegend" role="group"
+                                          :aria-label="ratingLabel" role="group"
                                           @update:model-value="setThumbs">
                                 <v-btn value="up" icon="mdi-thumb-up-outline" :aria-label="text.thumbsUp"
                                        :aria-pressed="draft.rating?.value === 'up'"/>
@@ -53,7 +53,7 @@
                             </v-btn-toggle>
                             <v-rating v-else :model-value="draft.rating?.value ?? 0"
                                       clearable :disabled="sending" color="primary"
-                                      :aria-label="text.ratingLegend"
+                                      :aria-label="ratingLabel"
                                       :item-aria-label="text.star.replace('{n}', '{0}')"
                                       @update:model-value="setStars"/>
                         </div>
@@ -156,6 +156,8 @@ const ratingKind = computed(() => {
     const rating = form.value?.rating;
     return rating?.categories.includes(draft.value.category) ? rating.kind : undefined;
 });
+// On a bug report the rating is about the site as a whole, not the bug.
+const ratingLabel = computed(() => draft.value.category === 'bug' ? 'Overall rating' : text.value?.ratingLegend);
 const errorMessage = computed(() => {
     if (loadFailed.value) return text.value?.loadFailed ?? 'The feedback form couldn’t load.';
     const errors = text.value?.errors;
