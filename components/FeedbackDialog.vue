@@ -115,7 +115,7 @@
                     <template v-if="errorCode !== 'verification_unavailable'">
                         <v-spacer/>
                         <a href="https://tellbox.dev" target="_blank" rel="noopener"
-                           class="text-caption text-medium-emphasis text-decoration-none me-2">Powered by tellbox</a>
+                           class="text-caption text-medium-emphasis text-decoration-none text-end me-2">Powered by tellbox</a>
                     </template>
                 </v-card-actions>
             </v-card>
