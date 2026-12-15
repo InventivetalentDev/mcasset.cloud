@@ -111,9 +111,12 @@
                            :loading="sending" :disabled="sending">
                         {{ sending ? text.sending : text.send }}
                     </v-btn>
-                    <v-spacer/>
-                    <a href="https://tellbox.dev" target="_blank" rel="noopener"
-                       class="text-caption text-medium-emphasis text-decoration-none me-2">Powered by tellbox</a>
+                    <!-- Hidden next to the fallback button: all three don't fit on a phone. -->
+                    <template v-if="errorCode !== 'verification_unavailable'">
+                        <v-spacer/>
+                        <a href="https://tellbox.dev" target="_blank" rel="noopener"
+                           class="text-caption text-medium-emphasis text-decoration-none me-2">Powered by tellbox</a>
+                    </template>
                 </v-card-actions>
             </v-card>
         </form>
